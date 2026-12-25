@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Время визита</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; text-align: center; padding: 24px 16px;
+         background: var(--tg-theme-bg-color, #fff); color: var(--tg-theme-text-color, #000); }
+  input { font-size: 48px; padding: 8px 16px; margin: 24px 0; color-scheme: light dark; }
+  button { display: block; width: 100%; font-size: 18px; padding: 14px; border: 0; border-radius: 10px;
+           background: var(--tg-theme-button-color, #2481cc); color: var(--tg-theme-button-text-color, #fff); }
+</style>
+</head>
+<body>
+  <label for="time">Во сколько вы придёте?</label><br>
+  <input id="time" type="time" required>
+  <button id="ok">Готово</button>
+  <script>
+    const tg = window.Telegram.WebApp;
+    const input = document.getElementById("time");
+    input.value = new Date().toTimeString().slice(0, 5);
+    document.getElementById("ok").onclick = () => { if (input.value) tg.sendData(input.value); };
+    tg.ready();
+  </script>
+</body>
+</html>
