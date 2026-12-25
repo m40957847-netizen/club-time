@@ -8,21 +8,59 @@
 <style>
   body { font-family: system-ui, sans-serif; text-align: center; padding: 24px 16px;
          background: var(--tg-theme-bg-color, #fff); color: var(--tg-theme-text-color, #000); }
-  input { font-size: 48px; padding: 8px 16px; margin: 24px 0; color-scheme: light dark; }
+  .picker { position: relative; display: flex; justify-content: center; align-items: center; gap: 12px; margin: 24px 0 8px; }
+  .wheel { height: 168px; width: 96px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none;
+           overscroll-behavior: contain; font-size: 36px;
+           -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+           mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); }
+  .wheel::-webkit-scrollbar { display: none; }
+  .wheel div { height: 56px; line-height: 56px; scroll-snap-align: center; cursor: pointer; }
+  .wheel div:first-child { margin-top: 56px; }
+  .wheel div:last-child { margin-bottom: 56px; }
+  .colon { font-size: 36px; }
+  .line { position: absolute; left: 10%; right: 10%; top: 56px; height: 54px; pointer-events: none;
+          border-block: 2px solid var(--tg-theme-button-color, #2481cc); }
+  .names { display: flex; justify-content: center; gap: 36px; opacity: .6; margin-bottom: 24px; }
+  .names span { width: 96px; }
   button { display: block; width: 100%; font-size: 18px; padding: 14px; border: 0; border-radius: 10px;
            background: var(--tg-theme-button-color, #2481cc); color: var(--tg-theme-button-text-color, #fff); }
 </style>
 </head>
 <body>
-  <label for="time">Во сколько вы придёте?</label><br>
-  <input id="time" type="time" required>
+  <div>Во сколько вы придёте?</div>
+  <div class="picker">
+    <div class="wheel" id="hours" tabindex="0" aria-label="Часы"></div>
+    <span class="colon">:</span>
+    <div class="wheel" id="minutes" tabindex="0" aria-label="Минуты"></div>
+    <div class="line"></div>
+  </div>
+  <div class="names"><span>часы</span><span>минуты</span></div>
   <button id="ok">Готово</button>
   <script>
-    const tg = window.Telegram.WebApp;
-    const input = document.getElementById("time");
-    input.value = new Date().toTimeString().slice(0, 5);
-    document.getElementById("ok").onclick = () => { if (input.value) tg.sendData(input.value); };
-    tg.ready();
+    const STEP = 56;
+    const tg = window.Telegram?.WebApp;
+    const two = n => String(n).padStart(2, "0");
+
+    function wheel(id, count, start) {
+      const box = document.getElementById(id);
+      for (let i = 0; i < count; i++) {
+        const item = document.createElement("div");
+        item.textContent = two(i);
+        item.onclick = () => box.scrollTo({ top: i * STEP, behavior: "smooth" });
+        box.append(item);
+      }
+      box.scrollTop = start * STEP;
+      return () => two(Math.min(count - 1, Math.max(0, Math.round(box.scrollTop / STEP))));
+    }
+
+    const now = new Date();
+    const hour = wheel("hours", 24, now.getHours());
+    const minute = wheel("minutes", 60, now.getMinutes());
+    document.getElementById("ok").onclick = () => tg.sendData(hour() + ":" + minute());
+
+    tg?.ready();
+    tg?.expand();
+    tg?.disableVerticalSwipes?.();  // чтобы прокрутка не закрывала окошко
   </script>
 </body>
 </html>
